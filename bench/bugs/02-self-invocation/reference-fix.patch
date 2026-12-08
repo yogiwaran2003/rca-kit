@@ -1,0 +1,12 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index 0f64c50..d3b4950 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -41,6 +41,7 @@ public class OrderService {
+     }
+ 
+     // Fail fast on an unknown customer before any stock work starts
++    @Transactional
+     public OrderView placeOrder(PlaceOrderRequest request) {
+         Customer customer = customers.findById(request.customerId())
+                 .orElseThrow(() -> new NotFoundException("Customer " + request.customerId() + " not found"));

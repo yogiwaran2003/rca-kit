@@ -1,0 +1,28 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderView.java b/src/main/java/dev/rcakit/sample_app/service/OrderView.java
+index 7d86251..fa0b293 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderView.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderView.java
+@@ -2,10 +2,11 @@ package dev.rcakit.sample_app.service;
+ 
+ import dev.rcakit.sample_app.domain.CustomerOrder;
+ import java.math.BigDecimal;
+-import java.time.Instant;
++import java.time.LocalDateTime;
++import java.time.ZoneId;
+ import java.util.List;
+ 
+-public record OrderView(Long id, String customerName, String status, Instant createdAt,
++public record OrderView(Long id, String customerName, String status, LocalDateTime createdAt,
+                         List<ItemView> items, BigDecimal total) {
+ 
+     public record ItemView(String product, int quantity, BigDecimal unitPrice) {}
+@@ -15,7 +16,8 @@ public record OrderView(Long id, String customerName, String status, Instant cre
+                 o.getId(),
+                 o.getCustomer().getName(),
+                 o.getStatus().name(),
+-                o.getCreatedAt(),
++                // show the order time as a local date-time
++                LocalDateTime.ofInstant(o.getCreatedAt(), ZoneId.systemDefault()),
+                 o.getItems().stream()
+                         .map(i -> new ItemView(i.getProduct().getName(), i.getQuantity(), i.getUnitPrice()))
+                         .toList(),

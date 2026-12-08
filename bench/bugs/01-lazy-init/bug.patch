@@ -1,0 +1,32 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index c353bd7..f3d6a10 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -28,9 +28,9 @@ public class OrderService {
+         this.payments = payments;
+     }
+ 
+-    @Transactional(readOnly = true)
++
+     public OrderView getOrder(long id) {
+-        return orders.findWithItems(id)
++        return orders.findById(id)
+                 .map(OrderView::from)
+                 .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+     }
+diff --git a/src/test/java/dev/rcakit/sample_app/OrderApiTest.java b/src/test/java/dev/rcakit/sample_app/OrderApiTest.java
+index ac07faf..b7e9b6a 100644
+--- a/src/test/java/dev/rcakit/sample_app/OrderApiTest.java
++++ b/src/test/java/dev/rcakit/sample_app/OrderApiTest.java
+@@ -11,9 +11,11 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+ import org.springframework.boot.test.context.SpringBootTest;
+ import org.springframework.http.MediaType;
+ import org.springframework.test.web.servlet.MockMvc;
++import org.springframework.transaction.annotation.Transactional;
+ 
+ @SpringBootTest
+ @AutoConfigureMockMvc
++@Transactional
+ class OrderApiTest {
+ 
+     @Autowired

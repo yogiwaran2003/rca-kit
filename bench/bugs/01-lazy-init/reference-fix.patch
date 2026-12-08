@@ -1,0 +1,16 @@
+diff --git b/src/main/java/dev/rcakit/sample_app/service/OrderService.java a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index f3d6a10..c353bd7 100644
+--- b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -28,9 +28,9 @@ public class OrderService {
+         this.payments = payments;
+     }
+ 
+-
++    @Transactional(readOnly = true)
+     public OrderView getOrder(long id) {
+-        return orders.findById(id)
++        return orders.findWithItems(id)
+                 .map(OrderView::from)
+                 .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+     }

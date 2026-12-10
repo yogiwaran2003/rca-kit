@@ -1,0 +1,39 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/domain/Customer.java b/src/main/java/dev/rcakit/sample_app/domain/Customer.java
+index fd51a94..dfcd319 100644
+--- a/src/main/java/dev/rcakit/sample_app/domain/Customer.java
++++ b/src/main/java/dev/rcakit/sample_app/domain/Customer.java
+@@ -19,10 +19,4 @@ public class Customer {
+     public String getName() { return name; }
+     public String getEmail() { return email; }
+     public String getPhone() { return phone; }
+-
+-    // handy for debugging and support traces
+-    @Override
+-    public String toString() {
+-        return "Customer{id=" + id + ", name='" + name + "', email='" + email + "', phone='" + phone + "'}";
+-    }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index 6d0b1dc..8222102 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -49,7 +49,7 @@ public class OrderService {
+         Customer customer = customers.findById(request.customerId())
+                 .orElseThrow(() -> new NotFoundException("Customer " + request.customerId() + " not found"));
+ 
+-        log.info("placeOrder start customer={} request={}", customer, request);
++        log.info("placeOrder start customerId={} lines={}", request.customerId(), request.items().size());
+         CustomerOrder order = new CustomerOrder(customer);
+         for (PlaceOrderRequest.Line line : request.items()) {
+             Product product = products.findById(line.productId())
+@@ -61,7 +61,7 @@ public class OrderService {
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
+         order.markPaid();
+-        log.info("placeOrder done orderId={} customer={} total={}", order.getId(), customer, order.total());
++        log.info("placeOrder done orderId={} customerId={} total={}", order.getId(), request.customerId(), order.total());
+         return OrderView.from(order);
+     }
+ }
+\ No newline at end of file

@@ -1,0 +1,54 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/domain/Customer.java b/src/main/java/dev/rcakit/sample_app/domain/Customer.java
+index dfcd319..fd51a94 100644
+--- a/src/main/java/dev/rcakit/sample_app/domain/Customer.java
++++ b/src/main/java/dev/rcakit/sample_app/domain/Customer.java
+@@ -19,4 +19,10 @@ public class Customer {
+     public String getName() { return name; }
+     public String getEmail() { return email; }
+     public String getPhone() { return phone; }
++
++    // handy for debugging and support traces
++    @Override
++    public String toString() {
++        return "Customer{id=" + id + ", name='" + name + "', email='" + email + "', phone='" + phone + "'}";
++    }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index c353bd7..6d0b1dc 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -9,12 +9,16 @@ import dev.rcakit.sample_app.repo.OrderRepository;
+ import dev.rcakit.sample_app.repo.PaymentRepository;
+ import dev.rcakit.sample_app.repo.ProductRepository;
+ import java.util.List;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
+ 
+ @Service
+ public class OrderService {
+ 
++    private static final Logger log = LoggerFactory.getLogger(OrderService.class);
++
+     private final OrderRepository orders;
+     private final CustomerRepository customers;
+     private final ProductRepository products;
+@@ -45,6 +49,7 @@ public class OrderService {
+         Customer customer = customers.findById(request.customerId())
+                 .orElseThrow(() -> new NotFoundException("Customer " + request.customerId() + " not found"));
+ 
++        log.info("placeOrder start customer={} request={}", customer, request);
+         CustomerOrder order = new CustomerOrder(customer);
+         for (PlaceOrderRequest.Line line : request.items()) {
+             Product product = products.findById(line.productId())
+@@ -56,6 +61,7 @@ public class OrderService {
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
+         order.markPaid();
++        log.info("placeOrder done orderId={} customer={} total={}", order.getId(), customer, order.total());
+         return OrderView.from(order);
+     }
+ }
+\ No newline at end of file

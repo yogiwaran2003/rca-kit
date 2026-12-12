@@ -1,0 +1,8 @@
+2026-12-12T11:02:14.118+05:30  INFO pod-a edge-gateway access: POST /orders user=tara.v@example.net phone=+91-90000-07202 ip=192.0.2.15 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXZ5YS5tZW5vbiJ9.fakeSig123" status=201 upstream_ms=48
+2026-12-12T11:02:14.121+05:30  INFO pod-b edge-gateway access: POST /orders ip=198.51.100.7 status=201 upstream_ms=51
+2026-12-12T11:02:14.170+05:30  INFO pod-a inventory-report: product=1 stock=37
+2026-12-12T11:02:14.173+05:30  INFO pod-b inventory-report: product=1 stock=37
+2026-12-12T11:02:30.002+05:30  INFO pod-a com.zaxxer.hikari.pool.HikariPool : HikariPool-1 - Pool stats (total=10, active=2, idle=8, waiting=0)
+2026-12-12T11:03:05.441+05:30  WARN pod-b edge-gateway client sent deprecated header X-App-Version=3.1
+2026-12-12T11:03:48.090+05:30  INFO pod-b gc : Pause Young (G1 Evacuation Pause) 388M->170M 29.040ms
+2026-12-12T11:05:11.530+05:30  INFO pod-a edge-gateway access: GET /orders/6002 ip=203.0.113.42 status=200 upstream_ms=22

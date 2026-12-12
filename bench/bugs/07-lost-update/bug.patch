@@ -1,0 +1,61 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/repo/ProductRepository.java b/src/main/java/dev/rcakit/sample_app/repo/ProductRepository.java
+index a01a400..f9b3ce0 100644
+--- a/src/main/java/dev/rcakit/sample_app/repo/ProductRepository.java
++++ b/src/main/java/dev/rcakit/sample_app/repo/ProductRepository.java
+@@ -2,5 +2,14 @@ package dev.rcakit.sample_app.repo;
+ 
+ import dev.rcakit.sample_app.domain.Product;
+ import org.springframework.data.jpa.repository.JpaRepository;
++import org.springframework.data.jpa.repository.Modifying;
++import org.springframework.data.jpa.repository.Query;
++import org.springframework.data.repository.query.Param;
+ 
+-public interface ProductRepository extends JpaRepository<Product, Long> {}
+\ No newline at end of file
++public interface ProductRepository extends JpaRepository<Product, Long> {
++
++    // Write the level directly so busy products don't fail at checkout
++    @Modifying
++    @Query("update Product p set p.stock = :level where p.id = :id")
++    void setStock(@Param("id") Long id, @Param("level") int level);
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index c353bd7..0ba6561 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -8,7 +8,10 @@ import dev.rcakit.sample_app.repo.CustomerRepository;
+ import dev.rcakit.sample_app.repo.OrderRepository;
+ import dev.rcakit.sample_app.repo.PaymentRepository;
+ import dev.rcakit.sample_app.repo.ProductRepository;
++import dev.rcakit.sample_app.domain.OutOfStockException;
++import java.util.LinkedHashMap;
+ import java.util.List;
++import java.util.Map;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
+ 
+@@ -46,16 +49,22 @@ public class OrderService {
+                 .orElseThrow(() -> new NotFoundException("Customer " + request.customerId() + " not found"));
+ 
+         CustomerOrder order = new CustomerOrder(customer);
++        Map<Long, Integer> newLevels = new LinkedHashMap<>();
+         for (PlaceOrderRequest.Line line : request.items()) {
+             Product product = products.findById(line.productId())
+                     .orElseThrow(() -> new NotFoundException("Product " + line.productId() + " not found"));
+-            product.removeStock(line.quantity());
++            int available = newLevels.getOrDefault(product.getId(), product.getStock());
++            if (line.quantity() > available) {
++                throw new OutOfStockException(product.getName(), available, line.quantity());
++            }
++            newLevels.put(product.getId(), available - line.quantity());
+             order.addItem(product, line.quantity());
+         }
+ 
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
+         order.markPaid();
++        newLevels.forEach(products::setStock);
+         return OrderView.from(order);
+     }
+ }
+\ No newline at end of file

@@ -19,3 +19,6 @@ The redacted ticket and logs, your failing test and its result, the diff, and te
 - Every time and number must come from evidence. Otherwise write "not established" and what would establish it.
 - Say whether stored data is now wrong and needs repair, and whether anything outside the app is affected (exports, downstream systems).
 - Claim a test or deploy only if you ran it. Keep known facts and assumptions separate.
+- A time you cannot source from the ticket, logs or release notes, including when you made the fix, is "not established". Do not use your own clock.
+- Call stored data unaffected only if you checked it. Otherwise write "not checked" and how to check.
+- For personal-data incidents, say that the customer's data protection officer decides on notification. Do not decide it.

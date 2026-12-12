@@ -15,3 +15,4 @@ description: Writes the deployment handoff for a fixed Spring Boot incident: wha
 - State whether config, schema or data changes are needed, and whether stored data is wrong and must be repaired.
 - Give rollback as a concrete step, and post-deploy checks as expected versus bad signals.
 - Claim only tests you ran.
+- List immediate mitigations that stop the harm before the fix ships (rollback to a known-good release, a config or log-level change) with their trade-offs.

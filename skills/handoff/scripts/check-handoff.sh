@@ -11,7 +11,7 @@ if ! cmp -s "$f" "$tmp/1-$(basename "$f")"; then
   diff "$f" "$tmp/1-$(basename "$f")" | grep -E '^[0-9]' | sed 's/[acd].*//' | sort -un | tr '\n' ' '; echo
   fail=1
 fi
-for h in "Change summary" "Risk" "Config" "Deploy order" "Rollback" "Post-deploy" "Data remediation" "Open items"; do
+for h in "Change summary" "Risk" "Config" "Immediate mitigation" "Deploy order" "Rollback" "Post-deploy" "Data remediation" "Open items"; do
   grep -qiE "^## .*$h" "$f" || { echo "FAIL: missing section: $h"; fail=1; }
 done
 [ "$fail" -eq 0 ] && echo "OK: handoff checks passed"

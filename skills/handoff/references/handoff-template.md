@@ -9,6 +9,9 @@ What else could be affected. Likelihood and impact.
 ## Config, data and schema changes
 Required or none. Anything that must happen before or after deploy.
 
+## Immediate mitigation
+Options that stop the harm before the fix ships, with trade-offs. "None" if not applicable.
+
 ## Deploy order
 Steps and dependencies. Say "not provided" for unknown environment details.
 

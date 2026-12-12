@@ -15,5 +15,6 @@ jobs:
       - run: bash tests/test-redact-names.sh
       - run: bash tests/test-check-rca.sh
       - run: bash tests/test-check-handoff.sh
+      - run: python3 tests/test_run_bench.py
       - run: |
           for b in $(ls bench/bugs); do bash bench/harness/verify-bug.sh "$b"; done

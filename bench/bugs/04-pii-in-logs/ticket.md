@@ -1,7 +1,7 @@
 # SUP-4258: Our staff's personal data is showing up in application logs
 
-**Customer:** Rao Home Furnishings (account RH-20931)
-**Reported by:** Priya Nair, Information Security <priya.nair@example.com>, +91 90000 00004
+**Customer:** Menon Home Furnishings (account MH-48217)
+**Reported by:** Nisha Iyer, Information Security <nisha.iyer@example.com>, +91 90000 07404
 **Severity:** P1 (personal data exposure; data protection incident)
 **Environment:** production, release 2.7.0 (deployed 2026-12-08)
 **Reported:** 2026-12-10 11:05 IST

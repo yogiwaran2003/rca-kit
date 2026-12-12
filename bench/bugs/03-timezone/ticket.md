@@ -1,7 +1,7 @@
 # SUP-4231: Order dates are wrong in the customer portal and our finance export
 
-**Customer:** Rao Home Furnishings, UK office (account RH-20931)
-**Reported by:** Asha Rao <asha.rao@example.com>, +44 7700 900123
+**Customer:** Menon Home Furnishings, UK office (account MH-48217)
+**Reported by:** Kavya Menon <kavya.menon@example.com>, +44 7700 900456
 **Severity:** P2 (orders land on the wrong day in finance reconciliation)
 **Environment:** production, release 2.6.0 (deployed 2026-12-07)
 **Reported:** 2026-12-08 10:20 IST

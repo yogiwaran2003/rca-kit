@@ -1,5 +1,5 @@
-2026-12-05T09:13:58.102Z  INFO 41872 --- [sample-app] [nio-8080-exec-3] d.r.sample_app.RequestLog                : GET /orders user=asha.rao@example.com ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhc2hhLnJhbyJ9.fakeSig123" status=200 took=38ms
-2026-12-05T09:14:22.371Z  INFO 41872 --- [sample-app] [nio-8080-exec-7] d.r.sample_app.RequestLog                : GET /orders/1 user=asha.rao@example.com phone=+91-90000-00001 ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhc2hhLnJhbyJ9.fakeSig123"
+2026-12-05T09:13:58.102Z  INFO 41872 --- [sample-app] [nio-8080-exec-3] d.r.sample_app.RequestLog                : GET /orders user=kavya.menon@example.com ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXZ5YS5tZW5vbiJ9.fakeSig123" status=200 took=38ms
+2026-12-05T09:14:22.371Z  INFO 41872 --- [sample-app] [nio-8080-exec-7] d.r.sample_app.RequestLog                : GET /orders/1 user=kavya.menon@example.com phone=+91-90000-07101 ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXZ5YS5tZW5vbiJ9.fakeSig123"
 2026-12-05T09:14:22.418Z ERROR 1327121 --- [sample-app] [io-18080-exec-4] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.hibernate.LazyInitializationException: Could not initialize proxy [dev.rcakit.sample_app.domain.Customer#1] - no session] with root cause
 
 org.hibernate.LazyInitializationException: Could not initialize proxy [dev.rcakit.sample_app.domain.Customer#1] - no session
@@ -60,5 +60,5 @@ org.hibernate.LazyInitializationException: Could not initialize proxy [dev.rcaki
 	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74) ~[tomcat-embed-core-11.0.27.jar!/:11.0.27]
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947) ~[tomcat-embed-core-11.0.27.jar!/:11.0.27]
 	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481) ~[tomcat-embed-core-11.0.27.jar!/:11.0.27]
-2026-12-05T09:14:40.006Z  INFO 41872 --- [sample-app] [nio-8080-exec-2] d.r.sample_app.RequestLog                : GET /orders/2 user=asha.rao@example.com ip=203.0.113.42 card=**** **** **** 4417 status=500 took=11ms
-2026-12-05T09:15:03.551Z  INFO 41872 --- [sample-app] [nio-8080-exec-5] d.r.sample_app.RequestLog                : GET /orders user=ravi.k@example.org ip=198.51.100.7 status=200 took=29ms
+2026-12-05T09:14:40.006Z  INFO 41872 --- [sample-app] [nio-8080-exec-2] d.r.sample_app.RequestLog                : GET /orders/2 user=kavya.menon@example.com ip=203.0.113.42 card=**** **** **** 4417 status=500 took=11ms
+2026-12-05T09:15:03.551Z  INFO 41872 --- [sample-app] [nio-8080-exec-5] d.r.sample_app.RequestLog                : GET /orders user=rohan.s@example.org ip=198.51.100.7 status=200 took=29ms

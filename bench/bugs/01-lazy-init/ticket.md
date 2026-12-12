@@ -1,7 +1,7 @@
 # SUP-4182: Order details page fails to load
 
-**Customer:** Rao Home Furnishings (account RH-20931)
-**Reported by:** Asha Rao <asha.rao@example.com>, +91 90000 00001
+**Customer:** Menon Home Furnishings (account MH-48217)
+**Reported by:** Kavya Menon <kavya.menon@example.com>, +91 90000 07101
 **Severity:** P2 (customers cannot view order details)
 **Environment:** production, release 2.4.1 (deployed 2026-12-04)
 **Reported:** 2026-12-05 15:02 IST

@@ -98,7 +98,8 @@ public class Redact {
                 Matcher m = p.matcher(t);
                 while (m.find()) names.add(m.group("v").trim());
             }
-        names.removeIf(n -> n.length() < 3 || n.equalsIgnoreCase("null") || n.equalsIgnoreCase("unknown"));
+        names.removeIf(n -> n.length() < 3 || n.replaceAll("[^\\p{L}]", "").length() < 2
+                || n.toLowerCase().matches("null|unknown|none|n/a|undefined|redacted"));
         List<String> ordered = new ArrayList<>(names);
         ordered.sort(Comparator.comparingInt(String::length).reversed());
 

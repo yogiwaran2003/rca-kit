@@ -1,6 +1,6 @@
 # SUP-4207: Monitors oversold, and paid orders show as PLACED in order history
 
-**Customer:** Ravi Kumar <ravi.k@example.org>, +91 90000 00002 (account RK-11804)
+**Customer:** Rohan Shetty <rohan.s@example.org>, +91 90000 07202 (account RS-30592)
 **Also reported by:** Warehouse team (Bengaluru DC)
 **Severity:** P1 (overselling stock; customers charged for items we cannot ship)
 **Environment:** production, release 2.5.0 (deployed 2026-12-05)

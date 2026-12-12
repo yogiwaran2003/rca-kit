@@ -12,6 +12,7 @@ jobs:
           cache: maven
           cache-dependency-path: bench/sample-app/pom.xml
       - run: bash tests/test-redact.sh
+      - run: bash tests/test-redact-names.sh
       - run: bash tests/test-check-rca.sh
       - run: bash tests/test-check-handoff.sh
       - run: |

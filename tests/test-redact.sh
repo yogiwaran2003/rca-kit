@@ -17,6 +17,7 @@ LEAKS='asha|ravi|priya|meera|lee[ .]chen|rao home|jane|@example|%40|eyJ|fakeSig|
 LEAKS+='|90000|900123|555[ -]?0100|09876543210|555-2671|4111 1111|\*{4} (4417|8821)'
 LEAKS+='|203\.0\.113|198\.51\.100|192\.0\.2\.|2001:db8|RH-20931|RK-11804'
 if grep -rniE "$LEAKS" "$OUT"; then echo "FAIL: leaked data above"; exit 1; fi
+if grep -rniF -f bench/harness/canaries.txt "$OUT"; then echo "FAIL: canary leaked"; exit 1; fi
 
 for keep in 'LazyInitializationException' 'Customer#1' 'OrderView.java:16' 'hibernate-core-7.4.15.Final' \
   '2026-12-08T07:23:51.250481061Z' '+05:30' 'customerId=1' 'SUP-4182' '12999.0'; do

@@ -1,0 +1,17 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: bench/sample-app/pom.xml
+      - run: bash tests/test-redact.sh
+      - run: bash tests/test-check-rca.sh
+      - run: |
+          for b in $(ls bench/bugs); do bash bench/harness/verify-bug.sh "$b"; done

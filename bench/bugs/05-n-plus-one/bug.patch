@@ -1,0 +1,113 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/repo/PaymentRepository.java b/src/main/java/dev/rcakit/sample_app/repo/PaymentRepository.java
+index 719005a..c7d29f1 100644
+--- a/src/main/java/dev/rcakit/sample_app/repo/PaymentRepository.java
++++ b/src/main/java/dev/rcakit/sample_app/repo/PaymentRepository.java
+@@ -3,4 +3,7 @@ package dev.rcakit.sample_app.repo;
+ import dev.rcakit.sample_app.domain.Payment;
+ import org.springframework.data.jpa.repository.JpaRepository;
+ 
+-public interface PaymentRepository extends JpaRepository<Payment, Long> {}
+\ No newline at end of file
++public interface PaymentRepository extends JpaRepository<Payment, Long> {
++
++    boolean existsByOrderIdAndStatus(Long orderId, Payment.Status status);
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index c353bd7..bcc6314 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -20,24 +20,28 @@ public class OrderService {
+     private final ProductRepository products;
+     private final PaymentRepository payments;
+ 
++    private final SettlementGuard settlement;
++
+     public OrderService(OrderRepository orders, CustomerRepository customers,
+-                        ProductRepository products, PaymentRepository payments) {
++                        ProductRepository products, PaymentRepository payments,
++                        SettlementGuard settlement) {
+         this.orders = orders;
+         this.customers = customers;
+         this.products = products;
+         this.payments = payments;
++        this.settlement = settlement;
+     }
+ 
+     @Transactional(readOnly = true)
+     public OrderView getOrder(long id) {
+         return orders.findWithItems(id)
+-                .map(OrderView::from)
++                .map(this::view)
+                 .orElseThrow(() -> new NotFoundException("Order " + id + " not found"));
+     }
+ 
+     @Transactional(readOnly = true)
+     public List<OrderView> listOrders() {
+-        return orders.findAllWithItems().stream().map(OrderView::from).toList();
++        return orders.findAllWithItems().stream().map(this::view).toList();
+     }
+ 
+     @Transactional
+@@ -56,6 +60,10 @@ public class OrderService {
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
+         order.markPaid();
+-        return OrderView.from(order);
++        return view(order);
++    }
++
++    private OrderView view(CustomerOrder order) {
++        return OrderView.from(order, settlement.displayStatus(order));
+     }
+ }
+\ No newline at end of file
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderView.java b/src/main/java/dev/rcakit/sample_app/service/OrderView.java
+index 7d86251..55e6c21 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderView.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderView.java
+@@ -10,11 +10,11 @@ public record OrderView(Long id, String customerName, String status, Instant cre
+ 
+     public record ItemView(String product, int quantity, BigDecimal unitPrice) {}
+ 
+-    public static OrderView from(CustomerOrder o) {
++    public static OrderView from(CustomerOrder o, String status) {
+         return new OrderView(
+                 o.getId(),
+                 o.getCustomer().getName(),
+-                o.getStatus().name(),
++                status,
+                 o.getCreatedAt(),
+                 o.getItems().stream()
+                         .map(i -> new ItemView(i.getProduct().getName(), i.getQuantity(), i.getUnitPrice()))
+diff --git a/src/main/java/dev/rcakit/sample_app/service/SettlementGuard.java b/src/main/java/dev/rcakit/sample_app/service/SettlementGuard.java
+new file mode 100644
+index 0000000..f29a9b4
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/service/SettlementGuard.java
+@@ -0,0 +1,26 @@
++package dev.rcakit.sample_app.service;
++
++import dev.rcakit.sample_app.domain.CustomerOrder;
++import dev.rcakit.sample_app.domain.OrderStatus;
++import dev.rcakit.sample_app.domain.Payment;
++import dev.rcakit.sample_app.repo.PaymentRepository;
++import org.springframework.stereotype.Component;
++
++/** Finance rule: never show an order as PAID unless the money was actually captured. */
++@Component
++public class SettlementGuard {
++
++    private final PaymentRepository payments;
++
++    public SettlementGuard(PaymentRepository payments) {
++        this.payments = payments;
++    }
++
++    public String displayStatus(CustomerOrder order) {
++        if (order.getStatus() != OrderStatus.PAID) {
++            return order.getStatus().name();
++        }
++        boolean captured = payments.existsByOrderIdAndStatus(order.getId(), Payment.Status.CAPTURED);
++        return captured ? OrderStatus.PAID.name() : OrderStatus.PLACED.name();
++    }
++}

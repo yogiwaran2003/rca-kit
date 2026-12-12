@@ -1,0 +1,13 @@
+2026-12-11T10:41:02.114+05:30  INFO 70233 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10, active=3, idle=7, waiting=0)
+2026-12-11T10:41:09.380+05:30  INFO edge-gateway access: GET /orders user=nisha.iyer@example.com phone=+91-90000-07404 ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXZ5YS5tZW5vbiJ9.fakeSig789" status=200 upstream_ms=9120
+2026-12-11T10:41:11.002+05:30  INFO edge-gateway access: GET /orders/4711 ip=198.51.100.7 status=200 upstream_ms=31
+2026-12-11T10:41:30.517+05:30  WARN edge-gateway client sent deprecated header X-App-Version=3.1
+2026-12-11T10:42:00.000+05:30  INFO db-monitor: statements_per_sec=4870 cpu=81% slow_queries(>500ms)=0
+2026-12-11T10:42:14.820+05:30  INFO 70233 --- [sample-app] [       GC Thread] gc                                       : Pause Young (G1 Evacuation Pause) 412M->188M 38.201ms
+2026-12-11T10:43:05.245+05:30  INFO edge-gateway access: POST /orders ip=192.0.2.15 status=201 upstream_ms=1880
+2026-12-11T10:44:12.671+05:30  WARN edge-gateway payment-webhook retry attempt=2 provider=sandbox
+2026-12-11T10:45:41.093+05:30  WARN 70233 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=48s).
+2026-12-11T10:46:09.118+05:30  INFO edge-gateway access: GET /orders user=nisha.iyer@example.com ip=203.0.113.42 status=504 upstream_ms=30000
+2026-12-11T10:46:10.440+05:30  INFO 70233 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10, active=10, idle=0, waiting=4)
+2026-12-11T10:47:00.000+05:30  INFO db-monitor: statements_per_sec=5210 cpu=86% slow_queries(>500ms)=0
+2026-12-11T10:48:22.904+05:30  INFO edge-gateway access: GET /orders/4719 ip=198.51.100.7 status=200 upstream_ms=29

@@ -1,0 +1,12 @@
+2026-12-12T12:31:04.101+05:30  INFO edge-gateway egress: POST https://risk.vendor.example/v2/screen status=200 ms=5840
+2026-12-12T12:31:09.377+05:30  INFO edge-gateway access: POST /orders ip=198.51.100.7 status=201 upstream_ms=5902
+2026-12-12T12:31:40.002+05:30  INFO 81440 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10, active=10, idle=0, waiting=23)
+2026-12-12T12:32:02.615+05:30  WARN edge-gateway client sent deprecated header X-App-Version=3.1
+2026-12-12T12:32:11.948+05:30  INFO 81440 --- [sample-app] [       GC Thread] gc                                       : Pause Young (G1 Evacuation Pause) 690M->301M 44.870ms
+2026-12-12T12:32:40.230+05:30 ERROR 81440 --- [sample-app] [nio-8080-exec-9] o.h.engine.jdbc.spi.SqlExceptionHelper   : HikariPool-1 - Connection is not available, request timed out after 30000ms (total=10, active=10, idle=0, waiting=22)
+2026-12-12T12:32:40.233+05:30 ERROR 81440 --- [sample-app] [nio-8080-exec-9] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] threw exception: org.springframework.transaction.CannotCreateTransactionException: Could not open JPA EntityManager for transaction
+2026-12-12T12:32:40.240+05:30  INFO edge-gateway access: GET /orders/5120 user=arjun.pillai@example.com phone=+91-90000-07101 ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJyb2hhbi5zIn0.fakeSig456" status=500 upstream_ms=30012
+2026-12-12T12:33:05.518+05:30  INFO edge-gateway egress: POST https://hooks.vendor.example/payment status=200 ms=120
+2026-12-12T12:33:17.884+05:30  INFO edge-gateway egress: POST https://risk.vendor.example/v2/screen status=200 ms=7215
+2026-12-12T12:34:40.006+05:30  INFO 81440 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10, active=10, idle=0, waiting=31)
+2026-12-12T12:35:01.450+05:30  INFO edge-gateway access: GET /orders/5133 ip=192.0.2.15 status=200 upstream_ms=21880

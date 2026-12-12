@@ -1,0 +1,116 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java b/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java
+deleted file mode 100644
+index 5ca3941..0000000
+--- a/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java
++++ /dev/null
+@@ -1,5 +0,0 @@
+-package dev.rcakit.sample_app.risk;
+-
+-import java.math.BigDecimal;
+-
+-public record OrderPlaced(long orderId, long customerId, BigDecimal amount) {}
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java b/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java
+deleted file mode 100644
+index 8e205b2..0000000
+--- a/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java
++++ /dev/null
+@@ -1,22 +0,0 @@
+-package dev.rcakit.sample_app.risk;
+-
+-import org.springframework.context.event.EventListener;
+-import org.springframework.stereotype.Component;
+-
+-/** Compliance rule: a declined order must leave no trace (no order, no payment, stock untouched). */
+-@Component
+-public class RiskScreeningListener {
+-
+-    private final RiskClient risk;
+-
+-    public RiskScreeningListener(RiskClient risk) {
+-        this.risk = risk;
+-    }
+-
+-    @EventListener
+-    public void screen(OrderPlaced event) {
+-        if (!risk.approve(event.customerId(), event.amount())) {
+-            throw new RiskDeclinedException();
+-        }
+-    }
+-}
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index 1e365d9..2f838f9 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -9,8 +9,11 @@ import dev.rcakit.sample_app.repo.OrderRepository;
+ import dev.rcakit.sample_app.repo.PaymentRepository;
+ import dev.rcakit.sample_app.repo.ProductRepository;
+ import java.util.List;
+-import dev.rcakit.sample_app.risk.OrderPlaced;
+-import org.springframework.context.ApplicationEventPublisher;
++import dev.rcakit.sample_app.domain.OutOfStockException;
++import dev.rcakit.sample_app.risk.RiskClient;
++import dev.rcakit.sample_app.risk.RiskDeclinedException;
++import java.math.BigDecimal;
++import org.springframework.transaction.support.TransactionTemplate;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
+ 
+@@ -22,16 +25,18 @@ public class OrderService {
+     private final ProductRepository products;
+     private final PaymentRepository payments;
+ 
+-    private final ApplicationEventPublisher events;
++    private final RiskClient risk;
++    private final TransactionTemplate tx;
+ 
+     public OrderService(OrderRepository orders, CustomerRepository customers,
+                         ProductRepository products, PaymentRepository payments,
+-                        ApplicationEventPublisher events) {
++                        RiskClient risk, TransactionTemplate tx) {
+         this.orders = orders;
+         this.customers = customers;
+         this.products = products;
+         this.payments = payments;
+-        this.events = events;
++        this.risk = risk;
++        this.tx = tx;
+     }
+ 
+     @Transactional(readOnly = true)
+@@ -46,8 +51,27 @@ public class OrderService {
+         return orders.findAllWithItems().stream().map(OrderView::from).toList();
+     }
+ 
+-    @Transactional
++    /** Compliance rule: a declined order must leave no trace, so screen before writing anything. */
+     public OrderView placeOrder(PlaceOrderRequest request) {
++        BigDecimal amount = BigDecimal.ZERO;
++        for (PlaceOrderRequest.Line line : request.items()) {
++            Product product = products.findById(line.productId())
++                    .orElseThrow(() -> new NotFoundException("Product " + line.productId() + " not found"));
++            if (line.quantity() > product.getStock()) {
++                throw new OutOfStockException(product.getName(), product.getStock(), line.quantity());
++            }
++            amount = amount.add(product.getPrice().multiply(BigDecimal.valueOf(line.quantity())));
++        }
++        if (!customers.existsById(request.customerId())) {
++            throw new NotFoundException("Customer " + request.customerId() + " not found");
++        }
++        if (!risk.approve(request.customerId(), amount)) {
++            throw new RiskDeclinedException();
++        }
++        return tx.execute(status -> createOrder(request));
++    }
++
++    private OrderView createOrder(PlaceOrderRequest request) {
+         Customer customer = customers.findById(request.customerId())
+                 .orElseThrow(() -> new NotFoundException("Customer " + request.customerId() + " not found"));
+ 
+@@ -61,7 +85,6 @@ public class OrderService {
+ 
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
+-        events.publishEvent(new OrderPlaced(order.getId(), customer.getId(), order.total()));
+         order.markPaid();
+         return OrderView.from(order);
+     }

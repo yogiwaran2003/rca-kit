@@ -1,0 +1,162 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java b/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java
+new file mode 100644
+index 0000000..5ca3941
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/risk/OrderPlaced.java
+@@ -0,0 +1,5 @@
++package dev.rcakit.sample_app.risk;
++
++import java.math.BigDecimal;
++
++public record OrderPlaced(long orderId, long customerId, BigDecimal amount) {}
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/RiskClient.java b/src/main/java/dev/rcakit/sample_app/risk/RiskClient.java
+new file mode 100644
+index 0000000..b4caa02
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/risk/RiskClient.java
+@@ -0,0 +1,8 @@
++package dev.rcakit.sample_app.risk;
++
++import java.math.BigDecimal;
++
++/** Remote risk screening provided by a third party. */
++public interface RiskClient {
++    boolean approve(long customerId, BigDecimal amount);
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/RiskDeclinedException.java b/src/main/java/dev/rcakit/sample_app/risk/RiskDeclinedException.java
+new file mode 100644
+index 0000000..16ad391
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/risk/RiskDeclinedException.java
+@@ -0,0 +1,7 @@
++package dev.rcakit.sample_app.risk;
++
++public class RiskDeclinedException extends RuntimeException {
++    public RiskDeclinedException() {
++        super("Order declined by risk screening");
++    }
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java b/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java
+new file mode 100644
+index 0000000..8e205b2
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/risk/RiskScreeningListener.java
+@@ -0,0 +1,22 @@
++package dev.rcakit.sample_app.risk;
++
++import org.springframework.context.event.EventListener;
++import org.springframework.stereotype.Component;
++
++/** Compliance rule: a declined order must leave no trace (no order, no payment, stock untouched). */
++@Component
++public class RiskScreeningListener {
++
++    private final RiskClient risk;
++
++    public RiskScreeningListener(RiskClient risk) {
++        this.risk = risk;
++    }
++
++    @EventListener
++    public void screen(OrderPlaced event) {
++        if (!risk.approve(event.customerId(), event.amount())) {
++            throw new RiskDeclinedException();
++        }
++    }
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/risk/SimulatedRiskClient.java b/src/main/java/dev/rcakit/sample_app/risk/SimulatedRiskClient.java
+new file mode 100644
+index 0000000..e866909
+--- /dev/null
++++ b/src/main/java/dev/rcakit/sample_app/risk/SimulatedRiskClient.java
+@@ -0,0 +1,27 @@
++package dev.rcakit.sample_app.risk;
++
++import java.math.BigDecimal;
++import org.springframework.beans.factory.annotation.Value;
++import org.springframework.stereotype.Component;
++
++/** Stand-in for the provider's HTTP API, including its network latency. */
++@Component
++public class SimulatedRiskClient implements RiskClient {
++
++    private final long latencyMs;
++
++    public SimulatedRiskClient(@Value("${risk.latency-ms:20}") long latencyMs) {
++        this.latencyMs = latencyMs;
++    }
++
++    @Override
++    public boolean approve(long customerId, BigDecimal amount) {
++        try {
++            Thread.sleep(latencyMs);
++        } catch (InterruptedException e) {
++            Thread.currentThread().interrupt();
++            return false;
++        }
++        return amount.compareTo(BigDecimal.valueOf(500_000)) <= 0;
++    }
++}
+diff --git a/src/main/java/dev/rcakit/sample_app/service/OrderService.java b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+index c353bd7..1e365d9 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/OrderService.java
++++ b/src/main/java/dev/rcakit/sample_app/service/OrderService.java
+@@ -9,6 +9,8 @@ import dev.rcakit.sample_app.repo.OrderRepository;
+ import dev.rcakit.sample_app.repo.PaymentRepository;
+ import dev.rcakit.sample_app.repo.ProductRepository;
+ import java.util.List;
++import dev.rcakit.sample_app.risk.OrderPlaced;
++import org.springframework.context.ApplicationEventPublisher;
+ import org.springframework.stereotype.Service;
+ import org.springframework.transaction.annotation.Transactional;
+ 
+@@ -20,12 +22,16 @@ public class OrderService {
+     private final ProductRepository products;
+     private final PaymentRepository payments;
+ 
++    private final ApplicationEventPublisher events;
++
+     public OrderService(OrderRepository orders, CustomerRepository customers,
+-                        ProductRepository products, PaymentRepository payments) {
++                        ProductRepository products, PaymentRepository payments,
++                        ApplicationEventPublisher events) {
+         this.orders = orders;
+         this.customers = customers;
+         this.products = products;
+         this.payments = payments;
++        this.events = events;
+     }
+ 
+     @Transactional(readOnly = true)
+@@ -55,6 +61,7 @@ public class OrderService {
+ 
+         orders.save(order);
+         payments.save(new Payment(order, order.total()));
++        events.publishEvent(new OrderPlaced(order.getId(), customer.getId(), order.total()));
+         order.markPaid();
+         return OrderView.from(order);
+     }
+diff --git a/src/main/java/dev/rcakit/sample_app/web/ApiErrors.java b/src/main/java/dev/rcakit/sample_app/web/ApiErrors.java
+index 215998f..a135a5a 100644
+--- a/src/main/java/dev/rcakit/sample_app/web/ApiErrors.java
++++ b/src/main/java/dev/rcakit/sample_app/web/ApiErrors.java
+@@ -2,6 +2,7 @@ package dev.rcakit.sample_app.web;
+ 
+ import dev.rcakit.sample_app.domain.OutOfStockException;
+ import dev.rcakit.sample_app.service.NotFoundException;
++import dev.rcakit.sample_app.risk.RiskDeclinedException;
+ import org.springframework.http.HttpStatus;
+ import org.springframework.http.ProblemDetail;
+ import org.springframework.web.bind.annotation.ExceptionHandler;
+@@ -15,6 +16,11 @@ public class ApiErrors {
+         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+     }
+ 
++    @ExceptionHandler(RiskDeclinedException.class)
++    public ProblemDetail riskDeclined(RiskDeclinedException e) {
++        return ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(422), e.getMessage());
++    }
++
+     @ExceptionHandler(OutOfStockException.class)
+     public ProblemDetail outOfStock(OutOfStockException e) {
+         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

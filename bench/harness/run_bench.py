@@ -95,7 +95,8 @@ def git(workdir, *args):
 
 def measure_diff(workdir, bug):
     git(workdir, "add", "-A")
-    excl = [":(exclude)incident", ":(exclude).agents", ":(exclude).claude"]
+    excl = [":(exclude)incident", ":(exclude).agents", ":(exclude).claude",
+            ":(exclude)src/test/java/dev/rcakit/sample_app/AnswerKeyTest.java"]
     num = git(workdir, "diff", "--cached", "--numstat", "HEAD", "--", ".", *excl).stdout
     changed = {}
     for line in num.splitlines():

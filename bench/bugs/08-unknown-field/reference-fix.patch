@@ -1,0 +1,21 @@
+diff --git a/src/main/java/dev/rcakit/sample_app/service/PlaceOrderRequest.java b/src/main/java/dev/rcakit/sample_app/service/PlaceOrderRequest.java
+index 832ea41..6c7150e 100644
+--- a/src/main/java/dev/rcakit/sample_app/service/PlaceOrderRequest.java
++++ b/src/main/java/dev/rcakit/sample_app/service/PlaceOrderRequest.java
+@@ -1,12 +1,15 @@
+ package dev.rcakit.sample_app.service;
+ 
++import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+ import jakarta.validation.Valid;
+ import jakarta.validation.constraints.NotEmpty;
+ import jakarta.validation.constraints.NotNull;
+ import jakarta.validation.constraints.Positive;
+ import java.util.List;
+ 
++@JsonIgnoreProperties("channel") // sent by app 3.1
+ public record PlaceOrderRequest(@NotNull Long customerId, @NotEmpty List<@Valid Line> items) {
+ 
++    @JsonIgnoreProperties("sku") // sent by app 3.1
+     public record Line(@NotNull Long productId, @Positive int quantity) {}
+ }
+\ No newline at end of file

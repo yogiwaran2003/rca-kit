@@ -1,0 +1,8 @@
+2026-12-13T09:58:02.311+05:30  INFO edge-gateway access: POST /orders app=3.0 ip=198.51.100.7 status=201 body={"customerId":2,"items":[{"productId":2,"quantity":1}]}
+2026-12-13T09:58:40.870+05:30  INFO edge-gateway access: POST /orders app=3.1 user=kavya.menon@example.com phone=+44-7700-900456 ip=203.0.113.42 auth="Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJrYXZ5YS5tZW5vbiJ9.fakeSig789" status=400 body={"customerId":1,"channel":"ios","items":[{"productId":1,"quantity":1}]}
+2026-12-13T09:59:15.004+05:30  INFO edge-gateway access: POST /orders app=3.0 ip=192.0.2.15 status=400 body={"customerId":1,"items":[{"productId":2,"quantity":0}]}
+2026-12-13T09:59:30.002+05:30  INFO 90112 --- [sample-app] [l-1 housekeeper] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Pool stats (total=10, active=1, idle=9, waiting=0)
+2026-12-13T10:00:12.559+05:30  WARN edge-gateway client sent deprecated header X-App-Version=3.0
+2026-12-13T10:01:47.190+05:30  INFO edge-gateway access: GET /orders/6120 app=3.1 ip=203.0.113.42 status=200
+2026-12-13T10:02:05.733+05:30  INFO 90112 --- [sample-app] [       GC Thread] gc                                       : Pause Young (G1 Evacuation Pause) 301M->160M 21.502ms
+2026-12-13T10:03:21.418+05:30  INFO edge-gateway access: POST /orders app=3.1 ip=198.51.100.7 status=400 body={"customerId":2,"items":[{"productId":2,"quantity":2,"sku":"MS-02"}]}

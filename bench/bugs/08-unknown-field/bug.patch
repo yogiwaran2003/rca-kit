@@ -1,0 +1,14 @@
+diff --git a/src/main/resources/application.properties b/src/main/resources/application.properties
+index 3a6cc76..2e0ef3a 100644
+--- a/src/main/resources/application.properties
++++ b/src/main/resources/application.properties
+@@ -3,4 +3,7 @@ spring.datasource.url=jdbc:h2:mem:shop;DB_CLOSE_DELAY=-1
+ spring.jpa.hibernate.ddl-auto=create-drop
+ spring.jpa.defer-datasource-initialization=true
+ spring.jpa.open-in-view=false
+-spring.jackson.time-zone=UTC
+\ No newline at end of file
++spring.jackson.time-zone=UTC
++
++# Finance: a misspelled field in an order must be rejected, never silently ignored
++spring.jackson.deserialization.fail-on-unknown-properties=true

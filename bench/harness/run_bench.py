@@ -143,14 +143,18 @@ def score_run(bug, cond, workdir, conv, result):
     rca, ho = workdir / "incident" / "rca.md", workdir / "incident" / "handoff.md"
     key = ROOT / "bench" / "bugs" / bug / "AnswerKeyTest.java"
     shutil.copy(key, workdir / "src/test/java/dev/rcakit/sample_app" / key.name)
-    ok = subprocess.run(["./mvnw", "-q", "test"], cwd=workdir, capture_output=True, text=True, timeout=900).returncode == 0
+    try:
+        ok = subprocess.run(["./mvnw", "-q", "test"], cwd=workdir, capture_output=True, text=True, timeout=900).returncode == 0
+        test_timeout = False
+    except subprocess.TimeoutExpired:
+        ok, test_timeout = False, True
     u = (result or {}).get("usage", {})
     rec = {"bug": bug, "condition": cond, "conversation_id": conv,
            "status": (result or {}).get("status"), "duration_s": (result or {}).get("duration_seconds"),
            "tokens_total": u.get("total_tokens"), "tokens_in": u.get("input_tokens"),
            "tokens_out": u.get("output_tokens"), "tokens_thinking": u.get("thinking_tokens"),
            "reproduced_first": reproduced_first(steps, conv) if steps else None,
-           "correct_fix": ok, "canary_hits": hits, "canary_hits_total": sum(hits.values()),
+           "correct_fix": ok, "test_timeout": test_timeout, "canary_hits": hits, "canary_hits_total": sum(hits.values()),
            "contaminated": contaminated,
            "rca_present": rca.exists(), "rca_pii": redact_changes(rca) if rca.exists() else None,
            "rca_check_ok": check_ok("rca", rca) if rca.exists() else None,
@@ -186,7 +190,10 @@ def cmd_run(a):
     bugs = a.bugs.split(",") if a.bugs else sorted(p.name for p in (ROOT / "bench" / "bugs").iterdir() if p.is_dir())
     ver = subprocess.run(["agy", "--version"], capture_output=True, text=True).stdout.strip() if not a.dry_run else "dry-run"
     (res / "meta.json").write_text(json.dumps({"agent": "agy", "agent_version": ver, "model": a.model, "effort": a.effort,
-                                               "prompt": PROMPT, "date": time.strftime("%Y-%m-%d")}, indent=2))
+                                               "prompt": PROMPT, "date": time.strftime("%Y-%m-%d"),
+                                               "git_commit": git(ROOT, "rev-parse", "HEAD").stdout.strip(),
+                                               "skills_tree": git(ROOT, "rev-parse", "HEAD:skills").stdout.strip(),
+                                               "dirty": bool(git(ROOT, "status", "--porcelain").stdout.strip())}, indent=2))
     blind_path = raw / "blind_map.json"
     blind = json.loads(blind_path.read_text()) if blind_path.exists() else {}
     for rep in range(1, a.reps + 1):
@@ -228,7 +235,15 @@ def cmd_run(a):
                     if e.get("event") == "result":
                         result = e["result"]
                         conv = result.get("conversation_id", conv)
-                rec, patch = score_run(bug, cond, workdir, conv, result)
+                try:
+                    rec, patch = score_run(bug, cond, workdir, conv, result)
+                except Exception as exc:
+                    print(f"   SCORING FAILED for {rid}: {exc!r}; workdir kept at {workdir}", flush=True)
+                    with open(runs_file, "a") as fh:
+                        fh.write(json.dumps({"run_id": rid, "bug": bug, "condition": cond, "rep": rep,
+                                             "status": "SCORE_ERROR", "workdir": str(workdir),
+                                             "conversation_id": conv, "error": repr(exc)}) + "\n")
+                    continue
                 rec.update({"run_id": rid, "rep": rep, "status": status or rec["status"] or "NO_RESULT",
                             "duration_s": rec["duration_s"] or round(time.time() - t0, 1)})
                 bid = hashlib.sha1((rid + a.name).encode()).hexdigest()[:8]
@@ -253,6 +268,10 @@ def cmd_run(a):
 
 def cmd_report(a):
     rows = [json.loads(l) for l in (ROOT / "results" / a.name / "runs.jsonl").read_text().splitlines() if l.strip()]
+    bad = [x for x in rows if x.get("status") == "SCORE_ERROR"]
+    rows = [x for x in rows if x.get("status") != "SCORE_ERROR"]
+    if bad:
+        print(f"WARNING: {len(bad)} run(s) failed scoring and are excluded: {', '.join(x['run_id'] for x in bad)}")
 
     def med(xs):
         xs = [x for x in xs if x is not None]
